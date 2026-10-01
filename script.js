@@ -213,7 +213,7 @@ function updateStats(player, serverName) {
   const skills = ["alchemy", "archery", "enchanting", "excavation", "farming", "fishing", "foraging", "mining"];
 
   if (serverName === "Survival") {
-    const survivalSkillsContainer = document.getElementById("survival_skills_container");
+    const survivalSkillsContainer = document.getElementById("survival_container");
     if (survivalSkillsContainer) survivalSkillsContainer.classList.remove("hidden");
     const s22SkillsContainer = document.getElementById("s22_skills_container");
     if (s22SkillsContainer) s22SkillsContainer.classList.add("hidden");
@@ -223,7 +223,7 @@ function updateStats(player, serverName) {
       if (el) el.textContent = Math.floor(Number(player["skill_" + skill] || 0));
     });
   } else if (serverName === "Survival (2022)") {
-    const survivalSkillsContainer = document.getElementById("survival_skills_container");
+    const survivalSkillsContainer = document.getElementById("survival_container");
     if (survivalSkillsContainer) survivalSkillsContainer.classList.add("hidden");
     const s22SkillsContainer = document.getElementById("s22_skills_container");
     if (s22SkillsContainer) s22SkillsContainer.classList.remove("hidden");
