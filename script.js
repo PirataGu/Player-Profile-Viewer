@@ -51,7 +51,7 @@ function buildPlaytimeLeaderboard() {
   const list = document.getElementById("leaderboard-playtime-list");
   if (!list) return;
 
-  const getPlaytime = (p) => Number(p.TotalPlayTime_hours || 0) + Number(p.statistic_hours_played_leaderboard || 0);
+  const getPlaytime = (p) => Number(p.AllTimeTotal || 0);
 
   const top10 = [...players]
     .filter(p => p.username && getPlaytime(p) > 0)
@@ -146,10 +146,12 @@ function searchPlayer() {
     document.getElementById("group").textContent = "";
   }
   document.getElementById("coins").textContent =
-    Math.floor(Number(player.coins || 0)).toLocaleString("pt-PT");
+    Number(player.coins || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  document.getElementById("souls").textContent = player.souls ?? "0";
-  document.getElementById("claims").textContent = player.claim_blocks ?? "0";
+  document.getElementById("souls").textContent =
+    Number(player.souls || 0).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  document.getElementById("claims").textContent =
+    Number(player.claim_blocks || 0).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 }
 
 
@@ -191,17 +193,19 @@ switchBtn.addEventListener("click", () => {
 function updateStats(player, serverName) {
   // Coins e bank_coins dependendo do servidor
   if (serverName === "Survival") {
-    document.getElementById("coins").textContent = player.coins || 0;
-    document.getElementById("bank_coins").textContent = player.bank_coins || 0;
+    document.getElementById("coins").textContent = Number(player.coins || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById("bank_coins").textContent = Number(player.bank_coins || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   } else if (serverName === "Survival (2022)") {
-    document.getElementById("coins").textContent = player.bank_coins_s22 || 0;
-    document.getElementById("bank_coins").textContent = player.bank_coins_s22 || 0;
+    document.getElementById("coins").textContent = Number(player.bank_coins_s22 || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById("bank_coins").textContent = Number(player.bank_coins_s22 || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   // Stats comuns
-  document.getElementById("skins_total").textContent = player.skins_total || 0;
-  document.getElementById("bank_level").textContent = player.bank_level || 0;
-  document.getElementById("credits_coin").textContent = player.credits_coin || 0;
+  document.getElementById("skins_total").textContent =
+    Number(player.skins_total || 0).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  document.getElementById("bank_level").textContent =
+    Number(player.bank_level || 0).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  document.getElementById("credits_coin").textContent = Number(player.credits_coin || 0).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
   // Skills
   // As 8 skills do Survival existem também no S22 com o mesmo nome.
@@ -209,20 +213,33 @@ function updateStats(player, serverName) {
   const skills = ["alchemy", "archery", "enchanting", "excavation", "farming", "fishing", "foraging", "mining"];
 
   if (serverName === "Survival") {
+    const survivalSkillsContainer = document.getElementById("survival_skills_container");
+    if (survivalSkillsContainer) survivalSkillsContainer.classList.remove("hidden");
+    const s22SkillsContainer = document.getElementById("s22_skills_container");
+    if (s22SkillsContainer) s22SkillsContainer.classList.add("hidden");
+
     skills.forEach(skill => {
       const el = document.getElementById("skill_" + skill);
-      if (el) el.textContent = player["skill_" + skill] || 0;
+      if (el) el.textContent = Math.floor(Number(player["skill_" + skill] || 0));
     });
   } else if (serverName === "Survival (2022)") {
+    const survivalSkillsContainer = document.getElementById("survival_skills_container");
+    if (survivalSkillsContainer) survivalSkillsContainer.classList.add("hidden");
+    const s22SkillsContainer = document.getElementById("s22_skills_container");
+    if (s22SkillsContainer) s22SkillsContainer.classList.remove("hidden");
+
     // Colunas no CSV: s22_skill_<nome>_level
     skills.forEach(skill => {
-      const el = document.getElementById("skill_" + skill);
-      if (el) el.textContent = player["s22_skill_" + skill + "_level"] || 0;
+      const el = document.getElementById("s22_skill_" + skill);
+      if (el) el.textContent = Math.floor(Number(player["s22_skill_" + skill + "_level"] || 0));
     });
   }
 
   // Stats S22 só existem no servidor S22
   if (serverName === "Survival (2022)") {
+    const container = document.getElementById("s22_stats_container");
+    if (container) container.classList.remove("hidden");
+
     const s22Stats = [
       "Event_Wins_S22", "Mob_Kills_S22", "Colection_S22", "TotalVotes_S22",
       "ClaimBlocks_S22", "Mined_Blocks_S22", "TotalPlayTime_hours",
@@ -232,23 +249,16 @@ function updateStats(player, serverName) {
       const el = document.getElementById(stat);
       if (el) {
         if (stat === "TotalPlayTime_hours" && player[stat]) {
-          el.textContent = Number(player[stat]).toFixed(2);
+          el.textContent = Math.floor(Number(player[stat] || 0)).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
         } else {
-          el.textContent = player[stat] || 0;
+          el.textContent = Math.floor(Number(player[stat] || 0)).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
         }
       }
     });
   } else {
-    // Limpar os spans S22 se estiver no servidor normal
-    const s22Stats = [
-      "Event_Wins_S22", "Mob_Kills_S22", "Colection_S22", "TotalVotes_S22",
-      "ClaimBlocks_S22", "Mined_Blocks_S22", "TotalPlayTime_hours",
-      "dungeon_points_s22", "bank_coins_s22", "Kills_s22", "dragon_kill_s22"
-    ];
-    s22Stats.forEach(stat => {
-      const el = document.getElementById(stat);
-      if (el) el.textContent = "-"; // ou 0
-    });
+    // Esconder os stats S22 se estiver no servidor normal
+    const container = document.getElementById("s22_stats_container");
+    if (container) container.classList.add("hidden");
   }
 
   // Mostrar o card
@@ -271,13 +281,26 @@ function updateCards(player) {
   dungeons.forEach(dungeon => {
     stats.forEach(stat => {
       const key = `${stat}_${dungeon}`;
+      const key2 = `${stat}_${dungeon}_x`;
+      const key3 = `${stat}_${dungeon}_y`;
       const el = document.getElementById(`${dungeon}_${stat}`);
 
       if (el) {
+        // Obter valores de possíveis colunas duplicadas (_x, _y) resultantes do merge em Python
+        const val1 = Number(player[key] || 0);
+        const val2 = Number(player[key2] || 0);
+        const val3 = Number(player[key3] || 0);
+        const total = val1 + val2 + val3;
+
+        // Verificar se o jogador tem dados em pelo menos uma das colunas
+        const hasData = (player[key] !== undefined && player[key] !== "") ||
+          (player[key2] !== undefined && player[key2] !== "") ||
+          (player[key3] !== undefined && player[key3] !== "");
+
         // Se player não tiver valor, mostra fallback
-        el.textContent = player && player[key] !== undefined && player[key] !== ""
-          ? player[key]
-          : "JOGADOR NUNCA JOGOU";
+        el.textContent = hasData
+          ? Math.floor(total).toLocaleString("pt-PT", { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+          : "0";
       }
     });
   });
