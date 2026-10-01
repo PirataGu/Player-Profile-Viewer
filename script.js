@@ -51,7 +51,7 @@ function buildPlaytimeLeaderboard() {
   const list = document.getElementById("leaderboard-playtime-list");
   if (!list) return;
 
-  const getPlaytime = (p) => Number(p.AllTimeTotal || 0);
+  const getPlaytime = (p) => Number(p.TotalPlayTime_hours || 0) + Number(p.statistic_hours_played_leaderboard || 0);
 
   const top10 = [...players]
     .filter(p => p.username && getPlaytime(p) > 0)
