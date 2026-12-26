@@ -7,10 +7,40 @@ Papa.parse("complete_data.csv", { //CSV GERAL
   complete: function (results) {
     players = results.data;
     console.log("CSV carregado:", players.length);
+    buildSummaryBar();
     buildLeaderboard();
     buildPlaytimeLeaderboard();
   }
 });
+
+function getPlaytime(p) {
+  return Number(p.TotalPlayTime_hours || 0) + Number(p.statistic_hours_played_leaderboard || 0);
+}
+
+function buildSummaryBar() {
+  const totalEl = document.getElementById("stat-total-players");
+  const over100El = document.getElementById("stat-players-100h");
+  if (!totalEl && !over100El) return;
+
+  // Duplica por username (case-insensitive) para alinhar com searchPlayer()
+  const uniquePlayers = new Map();
+  for (const p of players) {
+    const key = p.username ? p.username.trim().toLowerCase() : "";
+    if (key && !uniquePlayers.has(key)) {
+      uniquePlayers.set(key, p);
+    }
+  }
+
+  let over100h = 0;
+  for (const p of uniquePlayers.values()) {
+    if (getPlaytime(p) > 100) {
+      over100h++;
+    }
+  }
+
+  if (totalEl) totalEl.textContent = uniquePlayers.size.toLocaleString("pt-PT");
+  if (over100El) over100El.textContent = over100h.toLocaleString("pt-PT");
+}
 
 function buildLeaderboard() {
   const list = document.getElementById("leaderboard-list");
@@ -50,8 +80,6 @@ function buildLeaderboard() {
 function buildPlaytimeLeaderboard() {
   const list = document.getElementById("leaderboard-playtime-list");
   if (!list) return;
-
-  const getPlaytime = (p) => Number(p.TotalPlayTime_hours || 0) + Number(p.statistic_hours_played_leaderboard || 0);
 
   const top10 = [...players]
     .filter(p => p.username && getPlaytime(p) > 0)

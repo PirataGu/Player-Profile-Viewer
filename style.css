@@ -11,6 +11,50 @@ h1 {
   margin-bottom: 20px;
 }
 
+.stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 16px;
+  margin: 14px auto 8px;
+  padding: 8px 18px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.stats-bar-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stats-bar-label {
+  color: #8b949e;
+  font-weight: 400;
+}
+
+.stats-bar-value {
+  color: #e6edf3;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-bar-value.highlight {
+  color: #f5c842;
+}
+
+.stats-bar-divider {
+  width: 1px;
+  height: 16px;
+  background: #30363d;
+}
+
 .search {
   margin-bottom: 30px;
 }
