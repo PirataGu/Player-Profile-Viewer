@@ -20,7 +20,8 @@ function getPlaytime(p) {
 function buildSummaryBar() {
   const totalEl = document.getElementById("stat-total-players");
   const over100El = document.getElementById("stat-players-100h");
-  if (!totalEl && !over100El) return;
+  const meanEl = document.getElementById("stat-mean-hours");
+  if (!totalEl && !over100El && !meanEl) return;
 
   // Duplica por username (case-insensitive) para alinhar com searchPlayer()
   const uniquePlayers = new Map();
@@ -32,14 +33,26 @@ function buildSummaryBar() {
   }
 
   let over100h = 0;
+  let totalHours = 0;
+  let playersWithPlaytime = 0;
   for (const p of uniquePlayers.values()) {
-    if (getPlaytime(p) > 100) {
+    const hours = getPlaytime(p);
+    if (hours > 100) {
       over100h++;
+    }
+    if (hours > 0) {
+      totalHours += hours;
+      playersWithPlaytime++;
     }
   }
 
+  const meanHours = playersWithPlaytime > 0 ? totalHours / playersWithPlaytime : 0;
+
   if (totalEl) totalEl.textContent = uniquePlayers.size.toLocaleString("pt-PT");
   if (over100El) over100El.textContent = over100h.toLocaleString("pt-PT");
+  if (meanEl) {
+    meanEl.textContent = `${meanHours.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}h`;
+  }
 }
 
 function buildLeaderboard() {
